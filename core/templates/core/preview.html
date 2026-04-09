@@ -1,0 +1,103 @@
+{% extends 'core/base.html' %}
+{% block title %}Preview | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1 class="h1">Preview & Edit</h1>
+      <p class="muted">{{ doc.template.name }} • Last updated {{ doc.updated_at }}</p>
+    </div>
+    <div class="pagehead__actions">
+      <a class="btn btn--ghost" href="{% url 'core:download_pdf' doc.id %}">Download PDF</a>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="card">
+      <h2 class="h2">Editor</h2>
+      <form method="post" class="form" id="doc-edit-form">
+        {% csrf_token %}
+        <label class="label">Title</label>
+        {{ form.title }}
+        {% if form.title.errors %}<div class="form__error">{{ form.title.errors }}</div>{% endif %}
+
+        <label class="label">Content</label>
+        {{ form.content }}
+        {% if form.content.errors %}<div class="form__error">{{ form.content.errors }}</div>{% endif %}
+
+        <div class="row">
+          <button class="btn" type="submit">Save</button>
+          <button class="btn btn--ghost" type="button" id="btn-suggest">Suggest Clauses</button>
+          <button class="btn btn--ghost" type="button" id="btn-improve">Improve Text</button>
+        </div>
+        <div class="muted small mt" id="ai-status"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 class="h2">Live Preview</h2>
+      <pre class="preview" id="live-preview">{{ doc.content }}</pre>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    (function () {
+      const textarea = document.querySelector("#id_content");
+      const preview = document.querySelector("#live-preview");
+      const status = document.querySelector("#ai-status");
+      const suggestBtn = document.querySelector("#btn-suggest");
+      const improveBtn = document.querySelector("#btn-improve");
+
+      function setStatus(text) {
+        status.textContent = text || "";
+      }
+
+      if (textarea && preview) {
+        textarea.addEventListener("input", function () {
+          preview.textContent = textarea.value;
+        });
+      }
+
+      async function postJson(url, payload) {
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": window.getCsrfToken(),
+          },
+          body: JSON.stringify(payload || {}),
+        });
+        return await resp.json();
+      }
+
+      if (suggestBtn) {
+        suggestBtn.addEventListener("click", async function () {
+          setStatus("Getting clause suggestions...");
+          const data = await postJson("{% url 'core:api_suggest_clauses' doc.id %}");
+          if (data.suggestions) {
+            textarea.value = textarea.value + "\n\nSuggested Clauses:\n" + data.suggestions;
+            preview.textContent = textarea.value;
+            setStatus("Suggestions added at the end.");
+          } else {
+            setStatus(data.error || "Failed to get suggestions.");
+          }
+        });
+      }
+
+      if (improveBtn) {
+        improveBtn.addEventListener("click", async function () {
+          setStatus("Improving text...");
+          const data = await postJson("{% url 'core:api_improve_text' %}", { text: textarea.value });
+          if (data.improved) {
+            textarea.value = data.improved;
+            preview.textContent = textarea.value;
+            setStatus("Text improved.");
+          } else {
+            setStatus(data.error || "Failed to improve text.");
+          }
+        });
+      }
+    })();
+  </script>
+{% endblock %}

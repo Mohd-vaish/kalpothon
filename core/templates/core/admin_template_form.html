@@ -1,0 +1,50 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Template | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1 class="h1">{% if mode == 'edit' %}Edit Template{% else %}Create Template{% endif %}</h1>
+      <p class="muted">Schema is JSON list of fields: name, label, type, required, options.</p>
+    </div>
+    <div class="pagehead__actions">
+      <a class="btn btn--ghost" href="{% url 'core:admin_templates' %}">Back</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <form method="post" class="form">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form__error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <label class="label">Name</label>
+      {{ form.name }}
+      {% if form.name.errors %}<div class="form__error">{{ form.name.errors }}</div>{% endif %}
+
+      <label class="label">Slug</label>
+      {{ form.slug }}
+      {% if form.slug.errors %}<div class="form__error">{{ form.slug.errors }}</div>{% endif %}
+
+      <label class="label">Description</label>
+      {{ form.description }}
+      {% if form.description.errors %}<div class="form__error">{{ form.description.errors }}</div>{% endif %}
+
+      <label class="label">Premium</label>
+      {{ form.is_premium }}
+      {% if form.is_premium.errors %}<div class="form__error">{{ form.is_premium.errors }}</div>{% endif %}
+
+      <label class="label">Prompt (AI base instructions)</label>
+      {{ form.prompt }}
+      {% if form.prompt.errors %}<div class="form__error">{{ form.prompt.errors }}</div>{% endif %}
+
+      <label class="label">Schema (JSON)</label>
+      {{ form.schema }}
+      {% if form.schema.errors %}<div class="form__error">{{ form.schema.errors }}</div>{% endif %}
+
+      <button class="btn" type="submit">{% if mode == 'edit' %}Save Changes{% else %}Create{% endif %}</button>
+    </form>
+  </div>
+{% endblock %}
+

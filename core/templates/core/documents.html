@@ -1,0 +1,47 @@
+{% extends 'core/base.html' %}
+{% block title %}Documents | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1 class="h1">My Documents</h1>
+      <p class="muted">Edit, delete, and download your files.</p>
+    </div>
+    <div class="pagehead__actions">
+      <a class="btn" href="{% url 'core:generator' %}">New Document</a>
+    </div>
+  </div>
+
+  {% if docs %}
+    <div class="table">
+      <div class="table__row table__row--head">
+        <div>Title</div>
+        <div>Type</div>
+        <div>Updated</div>
+        <div></div>
+      </div>
+      {% for doc in docs %}
+        <div class="table__row">
+          <div>
+            <div class="strong">{{ doc.title }}</div>
+            <div class="muted small">{{ doc.created_at }}</div>
+          </div>
+          <div>{{ doc.template.name }}</div>
+          <div>{{ doc.updated_at }}</div>
+          <div class="table__actions">
+            <a class="btn btn--sm" href="{% url 'core:preview' doc.id %}">Edit</a>
+            <a class="btn btn--sm btn--ghost" href="{% url 'core:download_pdf' doc.id %}">PDF</a>
+            <form method="post" action="{% url 'core:document_delete' doc.id %}" class="inline" data-confirm="Delete this document?">
+              {% csrf_token %}
+              <button type="submit" class="btn btn--sm btn--danger">Delete</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <p class="muted">No documents found.</p>
+      <a class="btn" href="{% url 'core:generator' %}">Generate your first document</a>
+    </div>
+  {% endif %}
+{% endblock %}

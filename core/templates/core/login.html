@@ -1,0 +1,32 @@
+{% extends 'core/base.html' %}
+{% block title %}Login | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="auth">
+    <div class="card">
+      <h1 class="h1">Login</h1>
+      <p class="muted">Welcome back. Please login to continue.</p>
+
+      <form method="post" class="form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="form__error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <label class="label">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="form__error">{{ form.username.errors }}</div>{% endif %}
+
+        <label class="label">Password</label>
+        {{ form.password }}
+        {% if form.password.errors %}<div class="form__error">{{ form.password.errors }}</div>{% endif %}
+
+        <button type="submit" class="btn btn--full">Login</button>
+      </form>
+
+      <p class="muted mt">
+        New here? <a href="{% url 'core:signup' %}">Create an account</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

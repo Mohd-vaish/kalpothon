@@ -1,0 +1,81 @@
+{% extends 'core/base.html' %}
+{% block title %}Chat | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1 class="h1">Legal Chat Assistant</h1>
+      <p class="muted">Ask legal questions and get AI-assisted guidance. Not legal advice.</p>
+    </div>
+  </div>
+
+  <div class="card chat">
+    <div class="chat__log" id="chat-log">
+      {% for m in history %}
+        <div class="chat__msg chat__msg--user">
+          <div class="chat__bubble">{{ m.user_message }}</div>
+        </div>
+        <div class="chat__msg chat__msg--ai">
+          <div class="chat__bubble">{{ m.assistant_message }}</div>
+        </div>
+      {% empty %}
+        <div class="muted">Start by asking a question like “What clauses should be in an NDA?”</div>
+      {% endfor %}
+    </div>
+
+    <form class="chat__form" id="chat-form">
+      {% csrf_token %}
+      <input type="text" id="chat-input" placeholder="Type your question..." autocomplete="off" />
+      <button class="btn" type="submit">Send</button>
+    </form>
+    <div class="muted small mt" id="chat-status"></div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    (function () {
+      const form = document.querySelector("#chat-form");
+      const input = document.querySelector("#chat-input");
+      const log = document.querySelector("#chat-log");
+      const status = document.querySelector("#chat-status");
+
+      function append(role, text) {
+        const wrap = document.createElement("div");
+        wrap.className = "chat__msg " + (role === "user" ? "chat__msg--user" : "chat__msg--ai");
+        const bubble = document.createElement("div");
+        bubble.className = "chat__bubble";
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        log.appendChild(wrap);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      async function sendMessage(message) {
+        const resp = await fetch("{% url 'core:api_chat' %}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": window.getCsrfToken(),
+          },
+          body: JSON.stringify({ message }),
+        });
+        return await resp.json();
+      }
+
+      if (form) {
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const msg = (input.value || "").trim();
+          if (!msg) return;
+          input.value = "";
+          append("user", msg);
+          status.textContent = "Thinking...";
+          const data = await sendMessage(msg);
+          status.textContent = "";
+          if (data.answer) append("ai", data.answer);
+          else append("ai", data.error || "Error");
+        });
+      }
+    })();
+  </script>
+{% endblock %}

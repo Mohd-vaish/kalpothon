@@ -1,0 +1,49 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Documents | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1 class="h1">Manage Documents</h1>
+      <p class="muted">Search documents across all users.</p>
+    </div>
+    <div class="pagehead__actions">
+      <a class="btn btn--ghost" href="{% url 'core:admin_panel' %}">Admin Home</a>
+    </div>
+  </div>
+
+  <form class="search" method="get">
+    <input type="text" name="q" placeholder="Search by title, user, template..." value="{{ q }}" />
+    <button class="btn btn--ghost" type="submit">Search</button>
+  </form>
+
+  <div class="table">
+    <div class="table__row table__row--head">
+      <div>Title</div>
+      <div>Template</div>
+      <div>Updated</div>
+      <div></div>
+    </div>
+    {% for d in docs %}
+      <div class="table__row">
+        <div>
+          <div class="strong">{{ d.title }}</div>
+          <div class="muted small">User: {{ d.user.username }}</div>
+        </div>
+        <div>{{ d.template.name }}</div>
+        <div class="muted">{{ d.updated_at }}</div>
+        <div class="table__actions">
+          <a class="btn btn--sm" href="{% url 'core:preview' d.id %}">Open</a>
+          <form method="post" action="{% url 'core:admin_document_delete' d.id %}" class="inline" data-confirm="Delete this document?">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--sm btn--danger">Delete</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card">
+        <p class="muted">No documents found.</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}
+

@@ -1,0 +1,60 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Panel | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1 class="h1">Admin Panel</h1>
+      <p class="muted">Manage users, templates, and documents.</p>
+    </div>
+    <div class="pagehead__actions">
+      <a class="btn btn--ghost" href="/admin/">Django Admin</a>
+      <a class="btn" href="{% url 'core:admin_templates' %}">Templates</a>
+      <a class="btn btn--ghost" href="{% url 'core:admin_users' %}">Users</a>
+      <a class="btn btn--ghost" href="{% url 'core:admin_documents' %}">Documents</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="kpi">
+        <div class="kpi__label">Users</div>
+        <div class="kpi__value">{{ user_count }}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kpi">
+        <div class="kpi__label">Templates</div>
+        <div class="kpi__value">{{ template_count }}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kpi">
+        <div class="kpi__label">Documents</div>
+        <div class="kpi__value">{{ doc_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section__head">
+      <h2 class="h2">Templates</h2>
+      <a href="{% url 'core:admin_templates' %}">Manage</a>
+    </div>
+    <div class="table">
+      <div class="table__row table__row--head">
+        <div>Name</div>
+        <div>Slug</div>
+        <div>Premium</div>
+        <div>Updated</div>
+      </div>
+      {% for t in templates %}
+        <div class="table__row">
+          <div class="strong">{{ t.name }}</div>
+          <div class="muted">{{ t.slug }}</div>
+          <div>{% if t.is_premium %}Yes{% else %}No{% endif %}</div>
+          <div>{{ t.updated_at }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

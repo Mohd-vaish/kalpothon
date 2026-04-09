@@ -1,0 +1,103 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="hero card">
+    <div class="hero__top">
+      <div>
+        <h1 class="h1">Welcome, {{ user.username }}</h1>
+        <p class="muted">Draft, edit, and export legal documents with AI assistance.</p>
+        <div class="hero__meta">
+          <span class="pill {% if ai_enabled %}pill--ok{% else %}pill--warn{% endif %}">
+            {% if ai_enabled %}AI Enabled{% else %}AI Disabled{% endif %}
+          </span>
+          <span class="pill pill--ghost">{{ doc_count }} Documents</span>
+          <span class="pill pill--ghost">{{ template_count }} Templates</span>
+        </div>
+      </div>
+      <div class="hero__actions">
+        <a class="btn" href="{% url 'core:generator' %}">Create Document</a>
+        <a class="btn btn--ghost" href="{% url 'core:templates' %}">Browse Templates</a>
+        <a class="btn btn--ghost" href="{% url 'core:chat' %}">Open Chat</a>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step__title">Choose Template</div>
+        <div class="muted small">Pick the document type and fill details.</div>
+      </div>
+      <div class="step">
+        <div class="step__title">Generate Draft</div>
+        <div class="muted small">Create a structured draft in seconds.</div>
+      </div>
+      <div class="step">
+        <div class="step__title">Review & Export</div>
+        <div class="muted small">Edit, improve text, and download PDF.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid--dash">
+    <div class="card">
+      <div class="kpi">
+        <div class="kpi__label">My Documents</div>
+        <div class="kpi__value">{{ doc_count }}</div>
+      </div>
+      <a class="btn btn--ghost" href="{% url 'core:documents' %}">View Documents</a>
+    </div>
+    <div class="card">
+      <div class="kpi">
+        <div class="kpi__label">Templates</div>
+        <div class="kpi__value">{{ template_count }}</div>
+      </div>
+      <a class="btn btn--ghost" href="{% url 'core:templates' %}">Browse</a>
+    </div>
+    <div class="card">
+      <div class="kpi">
+        <div class="kpi__label">AI Assistant</div>
+        <div class="kpi__value">Chat</div>
+      </div>
+      <a class="btn btn--ghost" href="{% url 'core:chat' %}">Ask a question</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section__head">
+      <h2 class="h2">Recent Documents</h2>
+      <a href="{% url 'core:documents' %}">View all</a>
+    </div>
+
+    {% if recent_docs %}
+      <div class="table">
+        <div class="table__row table__row--head">
+          <div>Title</div>
+          <div>Type</div>
+          <div>Updated</div>
+          <div></div>
+        </div>
+        {% for doc in recent_docs %}
+          <div class="table__row">
+            <div>
+              <div class="strong">{{ doc.title }}</div>
+              <div class="muted small">Created: {{ doc.created_at|date:"M d, Y" }}</div>
+            </div>
+            <div>{{ doc.template.name }}</div>
+            <div class="muted">{{ doc.updated_at|date:"M d, Y H:i" }}</div>
+            <div class="table__actions">
+              <a class="btn btn--sm" href="{% url 'core:preview' doc.id %}">Open</a>
+              <a class="btn btn--sm btn--ghost" href="{% url 'core:download_pdf' doc.id %}">PDF</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card">
+        <p class="muted">No documents yet. Start by generating your first document.</p>
+        <div class="row">
+          <a class="btn" href="{% url 'core:generator' %}">Generate Document</a>
+          <a class="btn btn--ghost" href="{% url 'core:templates' %}">Explore Templates</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

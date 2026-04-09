@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% block title %}Templates | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1 class="h1">Document Templates</h1>
+      <p class="muted">Search and start a document in minutes.</p>
+    </div>
+    <div class="pagehead__actions">
+      <a class="btn" href="{% url 'core:generator' %}">Open Generator</a>
+    </div>
+  </div>
+
+  <form class="search" method="get">
+    <input type="text" name="q" placeholder="Search templates..." value="{{ q }}" />
+    <button class="btn btn--ghost" type="submit">Search</button>
+  </form>
+
+  <div class="cards">
+    {% for t in templates %}
+      <div class="card">
+        <div class="card__head">
+          <h3 class="h3">{{ t.name }}</h3>
+          {% if t.is_premium %}<span class="badge">Premium</span>{% endif %}
+        </div>
+        <p class="muted">{{ t.description|default:"" }}</p>
+        <div class="card__actions">
+          <a class="btn" href="{% url 'core:generator' t.slug %}">Use Template</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card">
+        <p class="muted">No templates found.</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

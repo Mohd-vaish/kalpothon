@@ -1,0 +1,50 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Templates | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1 class="h1">Manage Templates</h1>
+      <p class="muted">Add, edit, and delete document templates.</p>
+    </div>
+    <div class="pagehead__actions">
+      <a class="btn btn--ghost" href="{% url 'core:admin_panel' %}">Admin Home</a>
+      <a class="btn" href="{% url 'core:admin_template_create' %}">New Template</a>
+    </div>
+  </div>
+
+  <form class="search" method="get">
+    <input type="text" name="q" placeholder="Search templates..." value="{{ q }}" />
+    <button class="btn btn--ghost" type="submit">Search</button>
+  </form>
+
+  <div class="table">
+    <div class="table__row table__row--head">
+      <div>Name</div>
+      <div>Slug</div>
+      <div>Premium</div>
+      <div></div>
+    </div>
+    {% for t in templates %}
+      <div class="table__row">
+        <div>
+          <div class="strong">{{ t.name }}</div>
+          <div class="muted small">{{ t.description|default:"" }}</div>
+        </div>
+        <div class="muted">{{ t.slug }}</div>
+        <div>{% if t.is_premium %}Yes{% else %}No{% endif %}</div>
+        <div class="table__actions">
+          <a class="btn btn--sm" href="{% url 'core:admin_template_edit' t.id %}">Edit</a>
+          <form method="post" action="{% url 'core:admin_template_delete' t.id %}" class="inline" data-confirm="Delete this template?">
+            {% csrf_token %}
+            <button class="btn btn--sm btn--danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card">
+        <p class="muted">No templates found.</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}
+

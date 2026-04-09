@@ -1,0 +1,87 @@
+{% extends 'core/base.html' %}
+{% load core_extras %}
+{% block title %}Generator | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1 class="h1">Document Generator</h1>
+      <p class="muted">Step 1: Choose a template. Step 2: Fill details. Step 3: Generate & edit.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3 class="h3">Templates</h3>
+      <div class="sidebar__list">
+        {% for t in templates %}
+          <a class="sidebar__item {% if selected and selected.id == t.id %}is-active{% endif %}" href="{% url 'core:generator' t.slug %}">
+            <div class="strong">{{ t.name }}</div>
+            <div class="muted small">{{ t.description|default:"" }}</div>
+          </a>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <section class="content">
+      {% if selected %}
+        <div class="card">
+          <div class="card__head">
+            <h2 class="h2">{{ selected.name }}</h2>
+          </div>
+          <p class="muted">{{ selected.description|default:"" }}</p>
+
+          <form method="post" action="{% url 'core:generate' selected.slug %}" class="form">
+            {% csrf_token %}
+
+            <label class="label">Document Title</label>
+            <input type="text" name="title" value="{{ title|default:'' }}" placeholder="e.g., Rent Agreement - April 2026" />
+
+            <div class="divider"></div>
+
+            {% for field in selected.schema %}
+              {% with name=field.name label=field.label ftype=field.type required=field.required %}
+                <label class="label">
+                  {{ label|default:name }}
+                  {% if required %}<span class="req">*</span>{% endif %}
+                </label>
+
+                {% if ftype == 'textarea' %}
+                  <textarea name="{{ name }}" rows="4" placeholder="{{ field.placeholder|default:'' }}">{% if posted %}{{ posted|get_item:name }}{% endif %}</textarea>
+                {% elif ftype == 'select' %}
+                  <select name="{{ name }}">
+                    <option value="">Select...</option>
+                    {% for opt in field.options %}
+                      <option value="{{ opt }}" {% if posted and posted|get_item:name == opt %}selected{% endif %}>{{ opt }}</option>
+                    {% endfor %}
+                  </select>
+                {% else %}
+                  <input
+                    type="{% if ftype == 'date' %}date{% elif ftype == 'number' %}number{% else %}text{% endif %}"
+                    name="{{ name }}"
+                    value="{% if posted %}{{ posted|get_item:name }}{% endif %}"
+                    placeholder="{{ field.placeholder|default:'' }}"
+                  />
+                {% endif %}
+
+                {% if errors and errors|get_item:name %}
+                  <div class="form__error">{{ errors|get_item:name }}</div>
+                {% endif %}
+              {% endwith %}
+            {% endfor %}
+
+            <button type="submit" class="btn btn--full">Generate with AI</button>
+
+            <p class="muted small mt">
+              If you haven't set OPENAI_API_KEY, the app will generate a basic draft without AI.
+            </p>
+          </form>
+        </div>
+      {% else %}
+        <div class="card">
+          <h2 class="h2">Choose a template</h2>
+          <p class="muted">Select a document type from the left sidebar to start.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

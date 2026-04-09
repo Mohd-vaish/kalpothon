@@ -1,0 +1,55 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Users | AI Legal Document Automation Platform{% endblock %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1 class="h1">Manage Users</h1>
+      <p class="muted">Search users and activate/deactivate accounts.</p>
+    </div>
+    <div class="pagehead__actions">
+      <a class="btn btn--ghost" href="{% url 'core:admin_panel' %}">Admin Home</a>
+    </div>
+  </div>
+
+  <form class="search" method="get">
+    <input type="text" name="q" placeholder="Search by username/email..." value="{{ q }}" />
+    <button class="btn btn--ghost" type="submit">Search</button>
+  </form>
+
+  <div class="table">
+    <div class="table__row table__row--head">
+      <div>User</div>
+      <div>Email</div>
+      <div>Active</div>
+      <div></div>
+    </div>
+    {% for u in users %}
+      <div class="table__row">
+        <div>
+          <div class="strong">{{ u.username }}</div>
+          <div class="muted small">Joined: {{ u.date_joined }}</div>
+          {% if u.is_staff %}<div class="muted small">Staff</div>{% endif %}
+        </div>
+        <div class="muted">{{ u.email|default:"-" }}</div>
+        <div>{% if u.is_active %}Yes{% else %}No{% endif %}</div>
+        <div class="table__actions">
+          {% if u.id != user.id %}
+            <form method="post" action="{% url 'core:admin_user_toggle_active' u.id %}" class="inline" data-confirm="Toggle active status for this user?">
+              {% csrf_token %}
+              <button type="submit" class="btn btn--sm {% if u.is_active %}btn--danger{% else %}btn--ghost{% endif %}">
+                {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+              </button>
+            </form>
+          {% else %}
+            <span class="muted small">Current user</span>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="card">
+        <p class="muted">No users found.</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}
+
